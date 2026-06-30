@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class A Subnet Visualizer</title>
+<style>
+  body { 
+    font-family: sans-serif; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    margin-top: 50px; 
+  }
+  .bit-container { 
+    display: flex; 
+    gap: 10px; 
+    margin-bottom: 20px; 
+  }
+  .bit-col { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+  }
+  .weight { 
+    font-size: 14px; 
+    color: #555; 
+    margin-bottom: 5px; 
+  }
+  button { 
+    width: 50px; 
+    height: 50px; 
+    font-size: 20px; 
+    cursor: pointer; 
+    border: 1px solid #ccc; 
+    border-radius: 5px; 
+    background-color: #f9f9f9; 
+    transition: background-color 0.2s;
+  }
+  button.active { 
+    background-color: #4CAF50; 
+    color: white; 
+    border-color: #4CAF50; 
+  }
+  button.locked { 
+    background-color: #ffebee; 
+    color: #c62828; 
+    cursor: not-allowed; 
+    border-color: #ffcdd2; 
+    font-weight: bold;
+  }
+  .result { 
+    font-size: 24px; 
+    font-weight: bold; 
+    margin-top: 20px;
+  }
+  .note { 
+    margin-top: 20px; 
+    font-size: 14px; 
+    color: #666; 
+    max-width: 450px; 
+    text-align: center;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+  <h2>Class A Network ID Visualizer</h2>
+  
+  <div class="bit-container" id="bits">
+    </div>
+
+  <div class="result">
+    Network ID Value: <span id="decimal-value">0</span>
+  </div>
+  
+  <div class="note">
+    Notice how the Most Significant Bit (weight 128) is permanently locked to 0. 
+    Toggle the remaining 7 bits to see how the maximum possible decimal value is capped at 127.
+  </div>
+
+<script>
+  // The decimal weights of an 8-bit octet
+  const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+  
+  // Starting state: all bits are off (0)
+  let bitValues = [0, 0, 0, 0, 0, 0, 0, 0];
+  
+  const container = document.getElementById('bits');
+  const display = document.getElementById('decimal-value');
+
+  // Calculates the decimal total based on which bits are set to '1'
+  function calculateTotal() {
+    let total = 0;
+    for (let i = 0; i < 8; i++) {
+      if (bitValues[i] === 1) {
+        total += weights[i];
+      }
+    }
+    display.textContent = total;
+  }
+
+  // Flips a bit between 0 and 1 when clicked
+  function toggleBit(index, btnElement) {
+    // Prevent the first bit (index 0) from being changed
+    if (index === 0) return; 
+    
+    // Toggle the value
+    bitValues[index] = bitValues[index] === 0 ? 1 : 0;
+    
+    // Update the button's appearance
+    if (bitValues[index] === 1) {
+      btnElement.classList.add('active');
+      btnElement.textContent = '1';
+    } else {
+      btnElement.classList.remove('active');
+      btnElement.textContent = '0';
+    }
+    
+    calculateTotal();
+  }
+
+  // Build the user interface dynamically
+  weights.forEach((weight, index) => {
+    const col = document.createElement('div');
+    col.className = 'bit-col';
+    
+    const label = document.createElement('div');
+    label.className = 'weight';
+    label.textContent = weight;
+    
+    const btn = document.createElement('button');
+    btn.textContent = '0';
+    
+    // Apply special rules to the Most Significant Bit
+    if (index === 0) {
+      btn.classList.add('locked');
+      btn.title = 'Class A MSB is strictly locked to 0';
+    } else {
+      btn.onclick = () => toggleBit(index, btn);
+    }
+    
+    col.appendChild(label);
+    col.appendChild(btn);
+    container.appendChild(col);
+  });
+</script>
+</body>
+</html>
